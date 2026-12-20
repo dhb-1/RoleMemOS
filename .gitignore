@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+benchmark_results/
+data/*.db-wal
+data/*.db-shm
+data/*.log
+data/game_*.json
+config.local.json

@@ -1,0 +1,307 @@
+{
+  "game_id": "g-2dc62b0b5b",
+  "mode": "b2",
+  "winner": "werewolf",
+  "rounds": 3,
+  "elapsed": 32.37,
+  "steps": 48,
+  "roles": {
+    "1": "平民",
+    "2": "预言家",
+    "3": "狼人",
+    "4": "女巫",
+    "5": "平民",
+    "6": "狼人",
+    "7": "平民",
+    "8": "狼人",
+    "9": "猎人"
+  },
+  "alive": [
+    1,
+    3,
+    6
+  ],
+  "llm_calls": 48,
+  "llm_errors": 0,
+  "fallbacks": 0,
+  "denied": 0,
+  "prompt_tokens": 84462,
+  "completion_tokens": 3645,
+  "ctx_stats": {
+    "c": 48,
+    "sum_used": 116946,
+    "avg_used": 2436.375,
+    "max_used": 4080,
+    "avg_lat": 0.8573011308908463
+  },
+  "bus": {
+    "public": 33,
+    "private": 17
+  },
+  "public_events": [
+    {
+      "seq": 10,
+      "round": 0,
+      "phase": "setup",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "游戏开始。9 名玩家入座：3 狼人、3 平民、预言家、女巫、猎人各 1。"
+    },
+    {
+      "seq": 15,
+      "round": 1,
+      "phase": "dawn",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "天亮了，昨晚是平安夜。"
+    },
+    {
+      "seq": 16,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 1,
+      "content": "1号平民，首夜平安夜，女巫应该救人了。我是好人，没有额外信息。建议预言家第一天跳出来给验人，好人跟着警徽走。我先过，听后面发言，重点看谁急着划水或乱带节奏。"
+    },
+    {
+      "seq": 17,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 2,
+      "content": "2号预言家，首夜验5号，金水。平安夜女巫救人合理。1号发言正常，暂放。我第一天跳出来给信息：5号是好人，请大家围绕5号站边。狼坑先不急着定，但谁急着反驳我或质疑5号身份，我明天重点验。建议今天从发言划水、乱带节奏的人里出，别冲我。过。"
+    },
+    {
+      "seq": 18,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 3,
+      "content": "3号平民，首夜平安夜，女巫救人合理。2号跳预言家给5号金水，我先认这个预言家，5号暂放。1号发言也正常。我这边没有额外信息，先表水。建议今天别急着冲，重点听4、7、9的发言，看谁划水或乱带节奏。我暂时站2号预言家，过。"
+    },
+    {
+      "seq": 19,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 4,
+      "content": "4号平民。首夜平安夜，我是被刀的那个，女巫救了我，所以我知道自己底牌干净。2号跳预言家给5号金水，逻辑顺，暂认。1、3发言正常。我建议今天别乱冲，重点听7、8、9的发言，看谁划水或急着带节奏。我站2号预言家，过。"
+    },
+    {
+      "seq": 20,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 5,
+      "content": "5号平民，接2号金水。我底牌干净，认2号预言家。1、3、4发言都正常，尤其4号说被刀女巫救，逻辑可信。今天重点听7、8、9，谁划水或急着质疑2号、带节奏就点谁。建议从后置位出人，别冲预言家。我先过。"
+    },
+    {
+      "seq": 21,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 6,
+      "content": "6号平民，首夜平安夜女巫救人合理。2号跳预言家给5号金水，逻辑顺，我暂认2号。1、3、4、5发言都正常。今天重点听7、8、9，谁划水或急着带节奏就点谁。我建议从后置位出人，别冲预言家，先过。"
+    },
+    {
+      "seq": 22,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 7,
+      "content": "7号平民，表水。前六位口径太整齐了：2号跳预言家给5号金水，1到6全认，还统一说从后置位7、8、9出人，这节奏有点刻意。我底牌干净，不怕查。2号若是真预，验人思路我认，但别急着定后置位。建议听8、9发言，重点看谁跟着这套话术推我。我先不站死2号。"
+    },
+    {
+      "seq": 23,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 8,
+      "content": "8号平民，表水。7号说得有道理，前面1到6口径太整齐，全推后置位7、8、9，这节奏确实刻意。我底牌干净不怕查。2号跳预给5金水我暂认，但真预验人思路得看后续。今天别急着冲后置位，重点看谁跟着这套话术推人。我先站2号，但7号不算狼，过。"
+    },
+    {
+      "seq": 24,
+      "round": 1,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 9,
+      "content": "9号平民，表水。前面1到6口径整齐得反常，全推后置位7、8、9，这节奏像有人带。7、8敢点破反而像好人。2号跳预给5金水，逻辑我暂认，但别急着冲后置位。我底牌干净不怕查，今天重点看谁死咬后置位，建议从带节奏的人里出。"
+    },
+    {
+      "seq": 25,
+      "round": 1,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "2 号被放逐出局（身份：预言家）。"
+    },
+    {
+      "seq": 26,
+      "round": 1,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "放逐投票出局：2 号（身份 预言家）。"
+    },
+    {
+      "seq": 27,
+      "round": 1,
+      "phase": "day_exile",
+      "source": "player_claim",
+      "speaker": 2,
+      "content": "2号预言家，验5号金水。我出局说明狼在推我。7、8、9口径一致抱团点破“节奏”，像狼队配合。重点查7、8、9，尤其8号表面站我实则护7。5号金水带队，别信后置位。好人跟5号走。"
+    },
+    {
+      "seq": 30,
+      "round": 2,
+      "phase": "dawn",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "天亮了。昨晚死亡：5号、8号。"
+    },
+    {
+      "seq": 31,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 1,
+      "content": "1号平民。2号真预被冲走，5号金水昨夜被刀，说明狼就在推2号的人里。7、8、9口径一致抱团破节奏，8号已死，7、9嫌疑最大。我认2号遗言，跟5号思路走。今天重点出7或9，我倾向7号，他带头质疑预言家。3、4、6发言正常，暂放。过。"
+    },
+    {
+      "seq": 32,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 3,
+      "content": "3号平民。2号真预被冲走，5号金水昨夜被刀，狼就在推2号的人里。8号已死，7、9抱团破节奏嫌疑最大，尤其7号带头质疑预言家。我认2号遗言，今天出7号。1、4、6发言正常，暂放。过。"
+    },
+    {
+      "seq": 33,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 4,
+      "content": "4号女巫。首夜我被刀，自救；昨夜毒了8号。5号被刀，说明狼在推2号的人里。7、9抱团质疑真预，嫌疑最大，8号已死。我倾向出7号，9号次之。1、3、6发言正常。今天出7，别分票。"
+    },
+    {
+      "seq": 34,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 6,
+      "content": "6号平民。2号真预被冲走，5号金水被刀，女巫4号跳出来毒8，逻辑都对。7号带头质疑真预、带节奏推后置位，嫌疑最大；9号跟着抱团也脏。1、3、4发言正常，我站4号女巫。今天出7号，别分票，9号留明天查。过。"
+    },
+    {
+      "seq": 35,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 7,
+      "content": "7号平民。2号是真预被冲走，我认。但1、3、4、6口径又整齐推我，跟昨天推后置位一个套路。4号跳女巫毒8，我信一半；可8号是好人，毒错说明女巫也可能被带。我带头质疑是因为前六位太齐，不是护狼。今天别急着冲我，先看9号怎么站，我倾向出跟着死咬我的人。"
+    },
+    {
+      "seq": 36,
+      "round": 2,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 9,
+      "content": "9号平民。我认2号真预，昨天质疑节奏是怕后置位被冲，不是护狼。但7号今天还在带节奏、反咬女巫，嫌疑更重。4号女巫毒8逻辑我认。我站4号，今天出7号，别分票。我底牌干净，明天查我无妨。"
+    },
+    {
+      "seq": 37,
+      "round": 2,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "7 号被放逐出局（身份：平民）。"
+    },
+    {
+      "seq": 38,
+      "round": 2,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "放逐投票出局：7 号（身份 平民）。"
+    },
+    {
+      "seq": 39,
+      "round": 2,
+      "phase": "day_exile",
+      "source": "player_claim",
+      "speaker": 7,
+      "content": "7号平民，被冤枉出局。1、3、4、6口径太整齐，跟昨天推后置位一个套路。4号女巫毒错8号好人，说明狼在带节奏。9号最后反咬我，狼面最大。1、3、6里至少两狼。好人别信这套整齐话术，重点查9号和带头推我的人。"
+    },
+    {
+      "seq": 42,
+      "round": 3,
+      "phase": "dawn",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "天亮了。昨晚死亡：4号。"
+    },
+    {
+      "seq": 43,
+      "round": 3,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 1,
+      "content": "1号平民。4号女巫昨夜被刀，说明狼怕她继续带队。7号平民被冤出，狼确实藏在整齐话术里。现在只剩1、3、6、9：我底牌干净，9号昨天先抱团质疑真预、后反咬7号，狼面最大。3、6里必有一狼。今天出9，明天看3、6谁心虚。别分票。"
+    },
+    {
+      "seq": 44,
+      "round": 3,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 3,
+      "content": "3号平民。4号女巫被刀，狼怕她带队。我认1号思路：9号先抱团质疑真预、后反咬7号，狼面最大。7号遗言说1、3、6里至少两狼，可1号一直跟5号、4号走，逻辑干净，我站1号。今天出9，别分票。6号发言一直跟票，明天再查。过。"
+    },
+    {
+      "seq": 45,
+      "round": 3,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 6,
+      "content": "6号平民。4号女巫被刀，场上1、3、9里我底牌最干净。9号昨天先抱团质疑真预、后反咬7号，狼面最大，我站1、3，今天出9别分票。7号遗言说1、3、6里至少两狼，可1、3一路跟5、4走逻辑干净，我认他们好人。出9，过。"
+    },
+    {
+      "seq": 46,
+      "round": 3,
+      "phase": "day_speech",
+      "source": "player_claim",
+      "speaker": 9,
+      "content": "9号平民。1、3、6口径又整齐成一套，跟昨天推后置位一个套路，还统一把矛头对准我。我底牌干净，不怕查。真正可疑的是这三人抱团：1号带头、3号跟、6号死咬。我倾向1、6双狼，3号次之。今天别分票冲我，出1号，明天验6。"
+    },
+    {
+      "seq": 47,
+      "round": 3,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "9 号被放逐出局（身份：猎人）。"
+    },
+    {
+      "seq": 48,
+      "round": 3,
+      "phase": "day.exile",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "放逐投票出局：9 号（身份 猎人）。"
+    },
+    {
+      "seq": 49,
+      "round": 3,
+      "phase": "day_exile",
+      "source": "player_claim",
+      "speaker": 9,
+      "content": "9号猎人出局，我开枪带走1号。1、3、6三人抱团推我，口径整齐得像一套话术。1号带头，3号跟票，6号死咬，狼就在这三人里。我认1号是狼，带走他。剩下3、6里必还有狼，好人别信整齐话术，查6号。"
+    },
+    {
+      "seq": 50,
+      "round": 3,
+      "phase": "over",
+      "source": "system_fact",
+      "speaker": null,
+      "content": "游戏结束，狼人阵营获胜！"
+    }
+  ]
+}

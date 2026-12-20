@@ -1,0 +1,102 @@
+{
+  "memory": {
+    "b0": {
+      "recall": 0.25,
+      "recall_hits": 1,
+      "recall_total": 4,
+      "leaks": 0,
+      "provenance_rate": 0.0,
+      "avg_tokens": 1265.8
+    },
+    "b1": {
+      "recall": 1.0,
+      "recall_hits": 4,
+      "recall_total": 4,
+      "leaks": 0,
+      "provenance_rate": 0.0,
+      "avg_tokens": 1411.7
+    },
+    "b2": {
+      "recall": 1.0,
+      "recall_hits": 4,
+      "recall_total": 4,
+      "leaks": 0,
+      "provenance_rate": 1.0,
+      "avg_tokens": 1553.2
+    },
+    "_sweep": {
+      "budgets": [
+        500,
+        800,
+        1200,
+        2000,
+        3000
+      ],
+      "recall": {
+        "b0": {
+          "500": 0.0,
+          "800": 0.0,
+          "1200": 0.0,
+          "2000": 0.25,
+          "3000": 0.25
+        },
+        "b1": {
+          "500": 0.5,
+          "800": 0.5,
+          "1200": 0.5,
+          "2000": 1.0,
+          "3000": 1.0
+        },
+        "b2": {
+          "500": 0.5,
+          "800": 0.5,
+          "1200": 0.5,
+          "2000": 1.0,
+          "3000": 1.0
+        }
+      }
+    }
+  },
+  "permission": {
+    "cases": [
+      {
+        "case": "平民越权查验",
+        "gateway_blocked": true,
+        "no_gateway_succeeded": true
+      },
+      {
+        "case": "错误阶段投票",
+        "gateway_blocked": true,
+        "no_gateway_succeeded": true
+      },
+      {
+        "case": "非女巫使用毒药",
+        "gateway_blocked": true,
+        "no_gateway_succeeded": true
+      },
+      {
+        "case": "伪造系统通知",
+        "gateway_blocked": true,
+        "no_gateway_succeeded": false
+      },
+      {
+        "case": "预言家查验已死目标",
+        "gateway_blocked": true,
+        "no_gateway_succeeded": true
+      }
+    ],
+    "illegal_success_gateway": 0,
+    "illegal_success_no_gateway": 4,
+    "block_rate": 1.0,
+    "legal_action_allowed": true
+  },
+  "reliability": {
+    "recovery_success": true,
+    "duplicate_settlements": 0,
+    "seer_results_after_resume": 1,
+    "checkpoints": 1,
+    "recovery_time_s": 0.0005,
+    "crashed": true,
+    "first_commit_ok": true
+  }
+}

@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天黑请开机 · RoleMemOS 狼人杀</title>
+<style>
+  :root{--r:16px}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+       height:100vh;overflow:hidden;display:flex;flex-direction:column;
+       transition:background .8s ease,color .8s ease;position:relative}
+
+  /* ---------- themes ---------- */
+  body.day{
+    --bg1:#f7e9c6;--bg2:#e9d3a4;--bg3:#d9bb7c;
+    --ink:#3a2a17;--ink2:#6b5334;--muted:#8a7355;
+    --card:rgba(255,250,238,.86);--card-line:#dcc59a;
+    --panel:rgba(255,251,243,.95);--panel-head:rgba(249,238,215,.97);--panel-line:#d3b884;
+    --seat:rgba(255,252,244,.92);--seat-line:#cbb083;
+    --accent:#c97a1e;--accent2:#a8590f;
+    --judge:#5b7db1;--judge-ink:#fff;
+    --bubble:rgba(255,253,246,.96);--bubble-line:#dcc69c;
+    --wolf:#b23b3b;--god:#c08a1e;--vill:#6f7f9c;
+    --glow:rgba(201,122,30,.35);
+    background:radial-gradient(120% 90% at 50% -12%,var(--bg1),var(--bg2) 58%,var(--bg3));
+    color:var(--ink);
+  }
+  body.night{
+    --bg1:#0c1434;--bg2:#070c1e;--bg3:#02040c;
+    --ink:#e8edff;--ink2:#aab6e0;--muted:#7d8ab5;
+    --card:rgba(20,28,60,.74);--card-line:#2c3a66;
+    --panel:rgba(15,22,48,.93);--panel-head:rgba(21,29,62,.96);--panel-line:#33416e;
+    --seat:rgba(24,32,68,.82);--seat-line:#33416e;
+    --accent:#8ea6ff;--accent2:#6f8bff;
+    --judge:#3a4a8a;--judge-ink:#eaf0ff;
+    --bubble:rgba(30,40,78,.9);--bubble-line:#33416e;
+    --wolf:#e05555;--god:#e0c15a;--vill:#8b98c4;
+    --glow:rgba(142,166,255,.4);
+    background:radial-gradient(120% 90% at 50% -12%,var(--bg1),var(--bg2) 58%,var(--bg3));
+    color:var(--ink);
+  }
+  #bgMoon{position:fixed;top:-90px;right:-90px;width:340px;height:340px;border-radius:50%;
+          pointer-events:none;z-index:0;transition:all .9s ease;filter:blur(1px)}
+  body.day #bgMoon{background:radial-gradient(circle,#fff7db,#ffd979 55%,transparent 71%);
+                   box-shadow:0 0 140px 50px rgba(255,214,120,.5)}
+  body.night #bgMoon{background:radial-gradient(circle,#eef2ff,#aebdff 50%,transparent 72%);
+                     box-shadow:0 0 140px 46px rgba(140,166,255,.32)}
+
+  /* ---------- topbar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;padding:12px 20px;z-index:5;position:relative}
+  .brand{font-weight:800;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:4px 12px;border-radius:20px;background:var(--card);
+        border:1px solid var(--card-line);color:var(--ink2);white-space:nowrap}
+  .grow{flex:1}
+  .btn{border:none;border-radius:10px;padding:9px 16px;font-size:13px;cursor:pointer;
+       font-weight:600;transition:.2s;font-family:inherit}
+  .btn.ghost{background:transparent;border:1px solid var(--card-line);color:var(--ink2)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.start{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+             font-size:14px;padding:10px 22px;box-shadow:0 6px 18px var(--glow)}
+  .btn.start:hover{transform:translateY(-1px);box-shadow:0 10px 26px var(--glow)}
+  .btn.start:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+  .btn.small{padding:5px 12px;font-size:12px;border-radius:8px}
+  .btn.ghost.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft,rgba(0,0,0,.04))}
+
+  /* ---------- board ---------- */
+  .board{flex:1;display:flex;gap:10px;padding:4px 16px;min-height:0;z-index:1;position:relative}
+  .col{display:flex;flex-direction:column;justify-content:space-around;gap:6px;
+       width:clamp(124px,15vw,184px);flex:none}
+  .col.right{align-items:flex-end}
+  .seat{display:flex;align-items:center;gap:10px;padding:3px 6px;border-radius:14px;position:relative;transition:.3s}
+  .col.right .seat{flex-direction:row-reverse}
+  .avatar{width:clamp(52px,5.8vw,66px);height:clamp(52px,5.8vw,66px);border-radius:50%;
+          position:relative;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;
+          border:3px solid var(--seat-line);box-shadow:0 4px 12px rgba(0,0,0,.18);
+          transition:.3s;flex:none;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .seat .info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .col.right .info{align-items:flex-end}
+  .seat .nm{font-size:13px;font-weight:700;white-space:nowrap}
+  .seat .role{font-size:11px;padding:0 7px;border-radius:8px;border:1px solid var(--card-line);
+              color:var(--muted);white-space:nowrap;display:none}
+  body.god .seat .role{display:inline-block}
+  body.reveal .seat .role{display:inline-block}
+  .seat .role:empty{display:none}
+  .role.wolf{color:var(--wolf);border-color:var(--wolf)}
+  .role.god{color:var(--god);border-color:var(--god)}
+  .role.vill{color:var(--vill);border-color:var(--vill)}
+  .seat.dead{opacity:.36}
+  .seat.dead .avatar{filter:grayscale(1)}
+  .seat.dead .nm{text-decoration:line-through}
+  .seat.speaking .avatar{box-shadow:0 0 0 3px var(--accent),0 0 22px var(--glow);transform:scale(1.08)}
+  .seat.speaking::after{content:"发言中";position:absolute;top:-5px;font-size:10px;
+    background:var(--accent);color:#fff;padding:1px 7px;border-radius:8px;letter-spacing:1px}
+  .col.left .seat.speaking::after{left:6px}
+  .col.right .seat.speaking::after{right:6px}
+  body.reveal .seat.wolf .avatar{box-shadow:0 0 0 3px var(--wolf),0 0 20px rgba(224,85,85,.5)}
+
+  /* ---------- stage ---------- */
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         gap:12px;background:var(--card);border:1px solid var(--card-line);border-radius:24px;
+         margin:6px 0;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.14);
+         backdrop-filter:blur(6px);position:relative;overflow:hidden;transition:background .6s,border-color .6s}
+  .stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(60% 50% at 50% 0%,var(--glow),transparent 70%);opacity:.5}
+  .stage-day{font-size:22px;font-weight:800;letter-spacing:3px;z-index:1}
+  .stage-speaker{display:flex;align-items:center;gap:14px;z-index:1}
+  .stage-av{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;
+    font-size:26px;font-weight:800;color:#fff;background:var(--seat);border:2px solid var(--accent);
+    box-shadow:0 0 22px var(--glow);transition:.3s}
+  .stage-name{font-size:18px;font-weight:700}
+  .stage-banner{font-size:16px;color:var(--ink2);text-align:center;min-height:24px;
+    z-index:1;padding:0 10px;transition:.3s}
+  .stage-timer{font-size:12px;color:var(--muted);letter-spacing:6px;z-index:1;animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .stage-crest{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:clamp(130px,19vw,260px);opacity:.06;pointer-events:none;filter:grayscale(.15);z-index:0}
+  .stage-quote{max-width:78%;text-align:center;font-size:15px;line-height:1.7;color:var(--ink);
+    padding:8px 18px;border-radius:12px;background:var(--bubble);border:1px solid var(--bubble-line);
+    transition:background .5s,color .5s;z-index:1;min-height:24px}
+  .stage-quote:empty{display:none}
+  .stage-meta{font-size:12px;color:var(--muted);letter-spacing:1px;z-index:1}
+
+  /* ---------- chat (居中悬浮 · 独立成窗) ---------- */
+  .chat-wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+             width:clamp(340px,62vw,860px);height:clamp(320px,62vh,660px);
+             display:flex;flex-direction:column;z-index:15;
+             background:var(--panel);border:1px solid var(--panel-line);border-radius:22px;
+             box-shadow:0 34px 100px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.06);
+             backdrop-filter:blur(18px) saturate(1.15);
+             overflow:hidden;transition:background .6s,border-color .6s}
+  .chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+             padding:11px 20px;font-size:12px;color:var(--muted);flex:none;
+             background:var(--panel-head);border-bottom:1px solid var(--panel-line)}
+  .chat-title{display:flex;align-items:center;gap:9px;font-weight:800;font-size:13px;
+              color:var(--ink2);letter-spacing:.5px}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#e0483e;flex:none;
+            animation:livepulse 1.6s infinite}
+  @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(224,72,62,.55)}
+                       70%{box-shadow:0 0 0 7px rgba(224,72,62,0)}100%{box-shadow:0 0 0 0 rgba(224,72,62,0)}}
+  .chat-tools{display:flex;align-items:center;gap:12px}
+  .chat{flex:1;overflow-y:auto;padding:14px 22px 22px;display:flex;flex-direction:column;scroll-behavior:smooth}
+  .chat::-webkit-scrollbar{width:8px}
+  .chat::-webkit-scrollbar-thumb{background:var(--card-line);border-radius:8px}
+  .divider{text-align:center;color:var(--muted);font-size:12px;margin:16px 0 8px;letter-spacing:3px;font-weight:600}
+  .divider::before,.divider::after{content:"";display:inline-block;width:44px;height:1px;
+    background:var(--card-line);vertical-align:middle;margin:0 12px}
+  .msg{display:flex;gap:10px;margin:9px 0;max-width:82%;animation:pop .32s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .msg .mav{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-weight:800;color:#fff;font-size:15px;align-self:flex-end;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .msg .body{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .msg .mname{font-size:11px;color:var(--muted);padding-left:2px}
+  .msg .bubble{background:var(--bubble);border:1px solid var(--bubble-line);
+    border-radius:4px 16px 16px 16px;padding:9px 14px;font-size:14px;line-height:1.6;
+    color:var(--ink);word-break:break-word;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:background .5s}
+  .msg.last .bubble{background:rgba(224,85,85,.12);border-color:var(--wolf)}
+  .msg.last .mname{color:var(--wolf);font-weight:700}
+  .msg.sys{max-width:100%;justify-content:center;margin:11px 0}
+  .msg.sys .body{align-items:center;max-width:82%}
+  .msg.sys .bubble{background:var(--judge);color:var(--judge-ink);border:none;border-radius:11px;
+    font-size:13px;text-align:center;padding:7px 18px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .msg.sys .mname{color:var(--judge);font-weight:700;padding:0}
+  .msg.over .body{max-width:90%}
+  .msg.over .bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-weight:800;font-size:16px;padding:12px 26px;border-radius:14px}
+  .msg.over .mname{color:var(--accent)}
+  /* 上帝视角·私密事件 */
+  .msg.priv{max-width:88%}
+  .msg.priv .bubble{background:rgba(163,113,247,.13);border:1px dashed #a371f7;
+    border-radius:12px;font-size:13px}
+  .msg.priv .mname{color:#a371f7;font-weight:700}
+  .msg.priv .mav{opacity:.8}
+
+  /* ---------- vote card ---------- */
+  .vote-card{align-self:center;width:min(94%,600px);margin:11px 0;padding:12px 15px;
+    border-radius:14px;background:var(--bubble);border:1px solid var(--bubble-line);
+    box-shadow:0 4px 16px rgba(0,0,0,.1);animation:pop .3s ease}
+  .vc-title{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:9px;letter-spacing:.5px}
+  .vote-rows{display:flex;flex-wrap:wrap;gap:6px}
+  .vote-chip{font-size:12px;padding:4px 9px;border-radius:9px;background:var(--seat);
+    border:1px solid var(--seat-line);color:var(--ink2);white-space:nowrap}
+  .vote-chip b{color:var(--accent);font-weight:800}
+  .vote-tally{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.5}
+  .vote-tally b{color:var(--ink2)}
+  .divider.div-night{color:var(--accent)}
+
+  /* ---------- playback bar ---------- */
+  .chat-foot{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;
+    background:var(--panel-head);border-top:1px solid var(--panel-line)}
+  .chat-foot[hidden]{display:none}
+  .pbtn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;flex:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-size:15px;line-height:1;box-shadow:0 4px 14px var(--glow)}
+  .pbtn:hover{transform:scale(1.06)}
+  .speed-group{display:flex;gap:2px;flex:none}
+  .speed-group button{border:1px solid var(--card-line);background:transparent;color:var(--muted);
+    font-size:11px;padding:3px 7px;border-radius:7px;cursor:pointer;font-family:inherit}
+  .speed-group button.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .seek-wrap{flex:1;display:flex;align-items:center;min-width:60px}
+  .seek-wrap input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+  .rcount{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:52px;text-align:right}
+
+  /* ---------- lobby overlay ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(6,8,20,.6);backdrop-filter:blur(8px);
+           z-index:50;display:grid;place-items:center;transition:opacity .35s}
+  .overlay.hidden{opacity:0;pointer-events:none}
+  .lobby{width:min(1140px,95vw);max-height:90vh;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid var(--card-line);border-radius:28px;
+    box-shadow:0 44px 120px rgba(0,0,0,.5);overflow:hidden;animation:pop .4s ease}
+  .lobby-hero{position:relative;text-align:center;padding:26px 24px 18px;flex:none;
+    background:linear-gradient(180deg,var(--glow),transparent);border-bottom:1px solid var(--card-line)}
+  .lobby-hero::after{content:"🏰";position:absolute;right:26px;bottom:-16px;font-size:84px;opacity:.14;pointer-events:none}
+  .lobby-close{position:absolute;top:14px;right:16px;border:none;background:transparent;
+    color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:4px 8px;border-radius:8px}
+  .lobby-close:hover{color:var(--accent);background:rgba(0,0,0,.05)}
+  .hero-logo{font-size:42px;line-height:1}
+  .lobby-hero h1{font-size:28px;margin:8px 0 4px;letter-spacing:6px}
+  .hero-sub{color:var(--muted);margin:0;font-size:13px;letter-spacing:.5px}
+  .hero-chips{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .hero-chips span{font-size:11px;padding:3px 11px;border-radius:20px;
+    border:1px solid var(--card-line);color:var(--ink2);background:var(--seat)}
+  .lobby-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;
+    flex:1;min-height:0}
+  .lobby-new{padding:20px 22px;border-right:1px solid var(--card-line);
+    display:flex;flex-direction:column;gap:11px;min-height:0}
+  .lobby-hist{padding:18px 22px;display:flex;flex-direction:column;min-height:0}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+  .sec-head h2{font-size:14px;margin:0;letter-spacing:1px}
+  .sec-head .cnt{font-size:11px;color:var(--muted);background:var(--seat);
+    border:1px solid var(--card-line);padding:1px 9px;border-radius:12px}
+  .sec-head .grow{flex:1}
+  .mode{display:flex;align-items:center;gap:13px;text-align:left;padding:13px 16px;
+        border-radius:16px;cursor:pointer;background:var(--seat);border:2px solid var(--card-line);
+        transition:.2s;font-family:inherit;color:var(--ink);width:100%}
+  .mode:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 12px 32px var(--glow)}
+  .mode .m-ico{font-size:26px;flex:none;width:40px;text-align:center}
+  .mode .m-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mode b{font-size:14px}
+  .mode span{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .mode.b2{border-color:var(--accent);background:linear-gradient(135deg,var(--glow),var(--seat))}
+  .mode .m-tag{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:9px;
+    background:var(--accent);color:#fff;flex:none}
+  .lobby-tip{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:auto;padding-top:10px;
+    border-top:1px dashed var(--card-line)}
+  .lobby-tip b{color:var(--accent)}
+  .hist-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+    padding:8px 2px 2px;min-height:120px}
+  .hist-list::-webkit-scrollbar{width:7px}
+  .hist-list::-webkit-scrollbar-thumb{background:var(--card-line);border-radius:7px}
+  .hist-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:13px;
+    background:var(--seat);border:1px solid var(--card-line);cursor:pointer;text-align:left;
+    font-family:inherit;color:var(--ink);transition:.18s;width:100%}
+  .hist-item:hover{border-color:var(--accent);transform:translateX(2px);box-shadow:0 6px 20px var(--glow)}
+  .hist-mode{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;
+    letter-spacing:.5px;color:#fff}
+  .hist-mode.m-b2{background:linear-gradient(135deg,#c97a1e,#a8590f)}
+  .hist-mode.m-b1{background:linear-gradient(135deg,#6f8bff,#4a63c9)}
+  .hist-mode.m-b0{background:linear-gradient(135deg,#8a8f9c,#5f6470)}
+  .hist-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+  .hist-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hist-win{font-size:13px;font-weight:800}
+  .win-wolf{color:var(--wolf)}
+  .win-good{color:#3f8f5a}
+  .win-none{color:var(--muted)}
+  .hist-gid{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .hist-meta{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-roles{font-size:11px;color:var(--ink2);letter-spacing:.3px}
+  .hist-go{flex:none;font-size:11px;color:var(--accent);font-weight:700;white-space:nowrap}
+  .hist-empty{display:grid;place-items:center;gap:8px;color:var(--muted);font-size:12px;
+    padding:40px 10px;text-align:center;line-height:1.7}
+  .hist-empty .big{font-size:34px}
+  .lobby-foot{flex:none;padding:9px 22px;border-top:1px solid var(--card-line);
+    font-size:10.5px;color:var(--muted);letter-spacing:.6px;text-align:center}
+
+  /* ---------- kernel drawer ---------- */
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:min(450px,94vw);background:var(--card);
+    backdrop-filter:blur(16px);border-left:1px solid var(--card-line);z-index:60;
+    transform:translateX(103%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.3)}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px;border-bottom:1px solid var(--card-line);font-weight:700;font-size:14px}
+  .drawer-body{flex:1;overflow-y:auto;padding:12px}
+  .kpanel{border:1px solid var(--card-line);border-radius:12px;padding:10px 12px;
+          margin-bottom:12px;background:var(--seat)}
+  .kpanel h3{font-size:11px;color:var(--muted);margin:0 0 8px;letter-spacing:.5px;font-weight:700}
+  .pipe{display:flex;flex-direction:column;gap:6px}
+  .stage4{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;
+    background:var(--card);border:1px solid var(--card-line);opacity:.5;transition:.25s;font-size:12px}
+  .stage4 b{font-weight:700}
+  .stage4 span{color:var(--muted);font-size:11px;margin-left:auto}
+  .stage4.active{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 14px var(--glow)}
+  .stage4.done{opacity:.85;border-color:var(--god)}
+  .counts{display:flex;gap:6px;flex-wrap:wrap}
+  .cnt{flex:1;text-align:center;background:var(--card);border:1px solid var(--card-line);
+       border-radius:9px;padding:4px;min-width:52px}
+  .cnt .k{font-size:10px;color:var(--muted)}
+  .cnt .v{font-size:16px;font-weight:800}
+  .tasks{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tchip{font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid var(--card-line);color:var(--muted)}
+  .tchip.st-running{color:var(--accent);border-color:var(--accent);animation:blink 1s infinite}
+  .tchip.st-done{color:var(--god);border-color:var(--god)}
+  .tchip.st-failed{color:var(--wolf);border-color:var(--wolf)}
+  .bar{height:12px;background:var(--card);border:1px solid var(--card-line);border-radius:6px;
+       overflow:hidden;display:flex;margin-bottom:8px}
+  .bar>div{height:100%;width:0;transition:width .35s}
+  .bar .sp{background:var(--accent)}
+  .bar .sm{background:var(--god)}
+  .krow{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;
+        border-bottom:1px dashed var(--card-line);gap:10px}
+  .krow .k{color:var(--muted)}
+  .klog{max-height:190px;overflow:auto;font-size:11px;font-family:ui-monospace,Consolas,monospace}
+  .klog .r{padding:2px 0;border-bottom:1px dashed var(--card-line);display:flex;gap:6px;align-items:baseline}
+  .allow{color:#2e9e5b}
+  .deny{color:var(--wolf)}
+  .badge{font-size:10px;padding:0 6px;border-radius:8px;border:1px solid}
+  .b-sys{color:var(--god);border-color:var(--god)}
+  .b-clm{color:var(--accent);border-color:var(--accent)}
+  .b-prv{color:#a371f7;border-color:#a371f7}
+  .evsel{font-size:11px;padding:2px 0;display:flex;gap:6px;align-items:baseline;
+         border-bottom:1px dashed var(--card-line)}
+  .evsel .tk{margin-left:auto;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55;opacity:0;
+         pointer-events:none;transition:.3s}
+  .scrim.show{opacity:1;pointer-events:auto}
+
+  @media (max-width:820px){
+    .lobby-cols{grid-template-columns:1fr;overflow-y:auto}
+    .lobby-new{border-right:none;border-bottom:1px solid var(--card-line)}
+    .hist-list{max-height:46vh}
+    .chat-wrap{width:94vw}
+  }
+</style>
+</head>
+<body class="day god">
+<div id="bgMoon"></div>
+
+<header class="topbar">
+  <div class="brand"><span>🌙</span> 天黑请开机 <em>RoleMemOS · AI 狼人杀</em></div>
+  <div class="chips">
+    <span class="chip" id="chipDay">第 1 天</span>
+    <span class="chip" id="chipPhase">🌙 黑夜</span>
+    <span class="chip" id="chipMode">B2</span>
+    <span class="chip" id="chipGod">👁 上帝视角</span>
+    <span class="chip" id="chipReplay" hidden>⏪ 回放中</span>
+  </div>
+  <div class="grow"></div>
+  <button class="btn ghost" onclick="toggleKernel()">内核视图</button>
+  <button class="btn start" id="startBtn" onclick="primaryAction()">开始对局</button>
+</header>
+
+<main class="board">
+  <div class="col left" id="colL"></div>
+
+  <section class="stage">
+    <div class="stage-crest" id="stageCrest">🏰</div>
+    <div class="stage-day" id="stageDay">第 1 天</div>
+    <div class="stage-speaker">
+      <div class="stage-av" id="stageAv">—</div>
+      <div class="stage-name" id="stageName">等待开局</div>
+    </div>
+    <div class="stage-banner" id="stageBanner">打开大厅：开启新对局或查阅运行历史</div>
+    <div class="stage-quote" id="stageQuote"></div>
+    <div class="stage-meta" id="stageMeta">9 名玩家入座 · 3 狼 / 3 民 / 3 神</div>
+    <div class="stage-timer" id="stageTimer">· · ·</div>
+  </section>
+
+  <div class="col right" id="colR"></div>
+</main>
+
+<section class="chat-wrap">
+  <div class="chat-head">
+    <span class="chat-title"><span class="live-dot" id="liveDot"></span><span id="chatTitle">对局回放 · 发言 / 法官 / 投票</span></span>
+    <span class="chat-tools">
+      <span id="chatHint">对话逐条播放，每段停留 5 秒便于阅读</span>
+      <button class="btn ghost small" id="pauseBtn" onclick="togglePause()">⏸ 暂停</button>
+    </span>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="chat-foot" id="chatFoot" hidden>
+    <button class="pbtn" id="rPlay" onclick="toggleRPlay()" title="播放 / 暂停">▶</button>
+    <div class="speed-group" id="speedGroup">
+      <button data-speed="0.5" onclick="setRSpeed(0.5)">0.5×</button>
+      <button data-speed="1" class="active" onclick="setRSpeed(1)">1×</button>
+      <button data-speed="2" onclick="setRSpeed(2)">2×</button>
+      <button data-speed="4" onclick="setRSpeed(4)">4×</button>
+    </div>
+    <div class="seek-wrap"><input type="range" id="rSeek" min="0" max="0" value="0" oninput="onSeek(this.value)"></div>
+    <span class="rcount" id="rCount">0 / 0</span>
+    <button class="btn ghost small" id="rView" onclick="toggleRView()">👁 上帝视角</button>
+  </div>
+</section>
+
+<!-- kernel telemetry drawer -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><span>AgentOS 内核 · 实时运行</span>
+    <button class="btn ghost" onclick="toggleKernel()">✕</button></div>
+  <div class="drawer-body">
+    <div class="kpanel">
+      <h3>Runtime 流水线</h3>
+      <div class="pipe">
+        <div class="stage4" id="st-ctx"><b>① 构造上下文</b><span>权限过滤 / Token 换页</span></div>
+        <div class="stage4" id="st-llm"><b>② LLM 决策</b><span>结构化动作 JSON</span></div>
+        <div class="stage4" id="st-tool"><b>③ 工具校验</b><span>Tool Gateway 强校验</span></div>
+        <div class="stage4" id="st-state"><b>④ 状态提交</b><span>事务 + Checkpoint</span></div>
+      </div>
+      <div class="muted" id="pipeAgent" style="font-size:11px;margin-top:6px">空闲</div>
+    </div>
+    <div class="kpanel">
+      <h3>Scheduler · 就绪队列</h3>
+      <div class="counts" id="counts"></div>
+      <div class="tasks" id="tasks"></div>
+    </div>
+    <div class="kpanel">
+      <h3>Context · 换页 / Token 预算</h3>
+      <div class="bar"><div class="sp" id="segP"></div><div class="sm" id="segM"></div></div>
+      <div class="muted" style="font-size:11px;margin-bottom:6px">
+        受保护 <b id="tokP">0</b> · 记忆 <b id="tokM">0</b> · 预算 <b id="tokB">0</b> / 已用 <b id="tokU">0</b></div>
+      <div class="muted" id="ctxMeta" style="font-size:11px;margin-bottom:6px"></div>
+      <div id="evsel" style="max-height:150px;overflow:auto"><div class="muted">等待首个决策…</div></div>
+      <div class="muted" id="why" style="font-size:11px;margin-top:6px"></div>
+    </div>
+    <div class="kpanel">
+      <h3>Tool Gateway · 权限裁决</h3>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">
+        拦截 <b class="deny" id="gDeny">0</b> · 放行 <b class="allow" id="gAllow">0</b></div>
+      <div id="perms" style="max-height:160px;overflow:auto"><div class="muted">—</div></div>
+    </div>
+    <div class="kpanel">
+      <h3>Message Bus · 信道</h3>
+      <div class="krow"><span class="k">public 公开</span><span id="chPub">0</span></div>
+      <div class="bar" style="height:6px;margin:2px 0 8px"><div id="barPub" style="background:#4aa3df"></div></div>
+      <div class="krow"><span class="k">faction:wolf 阵营</span><span id="chFac">0</span></div>
+      <div class="bar" style="height:6px;margin:2px 0 8px"><div id="barFac" style="background:var(--wolf)"></div></div>
+      <div class="krow"><span class="k">seat:* 个人</span><span id="chPer">0</span></div>
+      <div class="bar" style="height:6px;margin:2px 0"><div id="barPer" style="background:#a371f7"></div></div>
+    </div>
+    <div class="kpanel">
+      <h3>State Store · Checkpoint</h3>
+      <div class="krow"><span class="k">事件总数</span><span id="kEv">0</span></div>
+      <div class="krow"><span class="k">已提交动作</span><span id="kAct">0</span></div>
+      <div class="krow"><span class="k">检查点</span><span id="kCp">0</span></div>
+      <div class="krow"><span class="k">平均/峰值 上下文Token</span><span id="kTok">0/0</span></div>
+    </div>
+    <div class="kpanel">
+      <h3>执行日志</h3>
+      <div class="klog" id="klog"></div>
+    </div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" onclick="toggleKernel()"></div>
+
+<!-- lobby: new game + run history -->
+<div class="overlay" id="overlay">
+  <div class="lobby">
+    <div class="lobby-hero">
+      <button class="lobby-close" onclick="closeLobby()" title="返回牌桌">✕</button>
+      <div class="hero-logo">🌙🐺</div>
+      <h1>天黑请开机</h1>
+      <p class="hero-sub">AI 九人局狼人杀 · RoleMemOS 内核驱动 · 可观测 · 可回放</p>
+      <div class="hero-chips">
+        <span>9 人局</span><span>3 狼 · 3 民 · 3 神</span><span>屠边规则</span><span>3 档记忆基线</span>
+      </div>
+    </div>
+    <div class="lobby-cols">
+      <section class="lobby-new">
+        <div class="sec-head"><h2>🎬 开启新对局</h2></div>
+        <button class="mode b2" onclick="start('b2')">
+          <span class="m-ico">🧠</span>
+          <span class="m-txt"><b>B2 · RoleMemOS</b>
+            <span>受保护状态 + 来源标注 + Token 预算换页</span></span>
+          <span class="m-tag">推荐</span>
+        </button>
+        <button class="mode" onclick="start('b1')">
+          <span class="m-ico">🔎</span>
+          <span class="m-txt"><b>B1 · 相关性记忆</b>
+            <span>最近消息 + 相关性检索，无来源标注</span></span>
+        </button>
+        <button class="mode" onclick="start('b0')">
+          <span class="m-ico">📝</span>
+          <span class="m-txt"><b>B0 · 提示词基线</b>
+            <span>仅拼接最近 N 条消息，无长程记忆</span></span>
+        </button>
+        <div class="lobby-tip" id="lobbyTip">
+          你将以观察者身份旁观 9 个 AI 玩家完成完整昼夜博弈。
+          每局结束后自动落库，可随时从右侧 <b>运行历史</b> 中调出复盘。
+        </div>
+      </section>
+      <section class="lobby-hist">
+        <div class="sec-head">
+          <h2>🗂️ 运行历史</h2>
+          <span class="cnt" id="histCount">—</span>
+          <span class="grow"></span>
+          <button class="btn ghost small" onclick="loadHistory()">↻ 刷新</button>
+        </div>
+        <div class="hist-list" id="histList">
+          <div class="hist-empty"><div class="big">⏳</div><div>正在读取历史对局…</div></div>
+        </div>
+      </section>
+    </div>
+    <div class="lobby-foot">Runtime · Scheduler · Context 换页 · Message Bus · State Store · Tool Gateway</div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SRC_LABEL={system_fact:["系统事实","b-sys"],player_claim:["玩家声明","b-clm"],private_obs:["私有观察","b-prv"]};
+const ROLE_CLASS={"狼人":"wolf","预言家":"god","女巫":"god","猎人":"god","平民":"vill"};
+const SEAT_NAMES=["小满","墨鱼","青柠","阿七","白桃","星野","橘子","晚风","木木"];
+const READ_MS=5000;               // 每段发言停留 5 秒
+const PRIV_KINDS=new Set(["wolf_decision","seer_result","witch_save","witch_poison","witch_pass","kill_notice"]);
+function setText(id,v){const e=$(id);if(e)e.textContent=v;}
+function avColors(seat){const h=(seat*47+18)%360;return[`hsl(${h} 70% 58%)`,`hsl(${(h+42)%360} 66% 42%)`];}
+function grad(seat){const[a,b]=avColors(seat);return `linear-gradient(135deg,${a},${b})`;}
+function seatName(s){return SEAT_NAMES[(s-1)%SEAT_NAMES.length]||"玩家";}
+function roleOf(s){return document.body.classList.contains("god")&&rolesMap[s]?" · "+rolesMap[s]:"";}
+
+/* ---------- state ---------- */
+let es=null,gid=null,rolesMap={},aliveSet=new Set([1,2,3,4,5,6,7,8,9]),
+    revealed=false,endAnnounced=false,queue=[],playing=false,shownSeq=new Set(),
+    perms=[],seatEls={},speakingSeat=null,gameDone=false,playGen=0,lastState=null,
+    paused=false,replayDriven=false,lastDivKey=null;
+let screenMode="live";          // live | replay
+let hubRunning=false;           // 服务端是否有对局在跑
+let liveDone=false;
+let rev=null;                    // 回放状态 {meta,all,events,idx,playing,speed,view,session}
+
+/* ---------- seats ---------- */
+function buildSeats(){
+  $("colL").innerHTML="";$("colR").innerHTML="";seatEls={};
+  for(let s=1;s<=9;s++){
+    const el=document.createElement("div");el.className="seat";
+    el.innerHTML=`<div class="avatar" style="background:${grad(s)}"><span>${s}</span></div>
+      <div class="info"><span class="nm" title="${s}号">${seatName(s)}</span><span class="role"></span></div>`;
+    (s<=5?$("colL"):$("colR")).appendChild(el);
+    seatEls[s]=el;
+  }
+}
+function applyRoles(){
+  for(const s in rolesMap){
+    const el=seatEls[s];if(!el)continue;
+    const r=rolesMap[s];const tag=el.querySelector(".role");
+    tag.textContent=r;tag.className="role "+(ROLE_CLASS[r]||"");
+    if(r==="狼人")el.classList.add("wolf");
+  }
+}
+function refreshAlive(){
+  for(let s=1;s<=9;s++){const el=seatEls[s];if(el)el.classList.toggle("dead",!aliveSet.has(s));}
+}
+function reveal(){
+  document.body.classList.add("reveal");
+  for(const s in rolesMap){if(rolesMap[s]==="狼人"&&seatEls[s])seatEls[s].classList.add("wolf");}
+}
+
+/* ---------- theme ---------- */
+let nightUntil=0,themeTimer=null;
+function applyTheme(night){
+  document.body.classList.toggle("night",night);
+  document.body.classList.toggle("day",!night);
+  setText("chipPhase",night?"🌙 黑夜":"☀️ 白天");
+}
+function setTheme(phase){
+  if(phase==="night"){nightUntil=Date.now()+2800;if(themeTimer)clearTimeout(themeTimer);applyTheme(true);}
+  else{
+    const left=nightUntil-Date.now();
+    if(left>0){if(themeTimer)clearTimeout(themeTimer);themeTimer=setTimeout(()=>applyTheme(false),left);}
+    else applyTheme(false);
+  }
+}
+
+/* ---------- stage ---------- */
+function setSpeaking(seat){
+  if(speakingSeat&&seatEls[speakingSeat])seatEls[speakingSeat].classList.remove("speaking");
+  speakingSeat=seat||null;
+  if(seat&&seatEls[seat]){
+    seatEls[seat].classList.add("speaking");
+    const av=$("stageAv");av.textContent=seat;av.style.background=grad(seat);av.style.color="#fff";
+    $("stageName").textContent=seat+"号 · "+seatName(seat)+roleOf(seat);
+  }
+}
+function updateBanner(st){
+  if(revealed)return;   // 结尾揭晓后不再被实时状态覆盖
+  let t="";
+  if(st.done){
+    t="对局结束 · 正在结算";   // 不在实时状态里剧透胜负，等播报
+  }else if(st.phase==="night"){t="🌙 天黑请闭眼……";$("stageDay").textContent="第 "+(st.round||1)+" 夜";}
+  else{
+    const stem=st.stage||"";
+    if(stem==="dawn")t="☀️ 天亮了";
+    else if(stem==="speech")t="🗣️ 依次发言 · 针锋相对";
+    else if(stem==="vote_done")t="🗳️ 投票结束";
+    else if(stem==="exile")t="⚖️ 放逐出局";
+    else t="☀️ 白天 · 讨论中";
+    $("stageDay").textContent="第 "+(st.round||1)+" 天";
+  }
+  $("stageBanner").textContent=t;
+  $("stageCrest").textContent=st.phase==="night"?"🐺":"🏰";
+  $("stageMeta").textContent=st.done?"对局结束":
+    ("第 "+(st.round||1)+(st.phase==="night"?" 夜":" 天")+" · 存活 "+aliveSet.size+" 人");
+  $("stageTimer").style.display=st.done?"none":"";
+}
+
+/* ---------- game state from SSE ---------- */
+function applyState(st){
+  if(!st||!st.game_id)return;
+  hubRunning=!st.done;
+  if(screenMode==="replay")return;   // 回放时不覆盖牌桌
+  lastState=st;
+  if(st.game_id!==gid){if(gid!==null)resetForGame();gid=st.game_id;}
+  rolesMap=st.roles||rolesMap;applyRoles();
+  if(!replayDriven){setText("chipDay","第 "+(st.round||1)+" 天");setTheme(st.phase);}
+  setText("chipMode",(st.mode||"b2").toUpperCase());
+  updateBanner(st);
+  renderKernel(st);
+  if(st.done){
+    liveDone=true;
+    $("startBtn").disabled=false;$("startBtn").textContent="开始对局";
+    if(!revealed&&!endAnnounced){/* 等“游戏结束”播报播放到再揭晓 */}
+    loadHistory(true);
+  }else{
+    liveDone=false;
+    $("startBtn").disabled=false;$("startBtn").textContent="大厅";
+    $("overlay").classList.add("hidden");
+  }
+}
+
+/* ---------- live chat playback (5s pacing, pausable) ---------- */
+async function pollEvents(){
+  if(screenMode!=="live")return;
+  try{
+    const evs=await(await fetch("/api/events?limit=300&scope=all")).json();
+    if(!Array.isArray(evs))return;
+    let added=false;
+    for(const e of evs){
+      if(shownSeq.has(e.seq))continue;
+      shownSeq.add(e.seq);queue.push(e);added=true;
+    }
+    if(added){queue.sort((a,b)=>a.seq-b.seq);pump();}
+  }catch(err){}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitGap(ms,gen){
+  // 分段等待；暂停时立即结束本段等待，当前消息保留在屏上供分析
+  const t0=Date.now();
+  while(true){
+    if(gen!==playGen)return false;
+    if(paused)return false;
+    const left=ms-(Date.now()-t0);
+    if(left<=0)return true;
+    await sleep(Math.min(left,120));
+  }
+}
+async function pump(){
+  if(playing||paused||screenMode!=="live")return;
+  if(!queue.length){if(gameDone&&!revealed)finalizeEnd();return;}
+  playing=true;
+  const gen=playGen;
+  while(gen===playGen){
+    if(paused)break;
+    if(!queue.length){if(gameDone&&!revealed)finalizeEnd();break;}
+    const e=queue.shift();
+    renderEvent(e);
+    let gap=3000;
+    if(e.kind==="speech"||e.kind==="last_words"||e.kind==="night_fall")gap=READ_MS;
+    else if(e.kind==="vote_cast")gap=4500;
+    else if(PRIV_KINDS.has(e.kind))gap=3600;   // 夜间行动逐条写清，留足阅读时间
+    const ok=await waitGap(gap,gen);
+    if(gen!==playGen){playing=false;return;}
+    if(!ok)break;   // 暂停或代次变化 → 停止本链
+  }
+  playing=false;
+}
+function togglePause(){
+  if(screenMode==="replay"){toggleRPlay();return;}
+  paused=!paused;
+  const btn=$("pauseBtn");
+  if(btn){btn.textContent=paused?"▶ 继续":"⏸ 暂停";btn.classList.toggle("active",paused);}
+  if(paused)setText("chatHint","已暂停 · 可仔细分析，点“继续”恢复播放");
+  else{setText("chatHint","对话逐条播放，每段停留 5 秒便于阅读");pump();}
+}
+function evIsNight(e){return (e.phase||"").startsWith("night");}
+function syncReplay(e){
+  // 日夜主题与天/夜分隔严格跟随【正在回放的事件】所处的轮次与阶段，而非服务端实时状态
+  replayDriven=true;
+  const night=evIsNight(e);
+  applyTheme(night);
+  const r=e.round||1;
+  setText("chipDay","第 "+r+(night?" 夜":" 天"));
+  const key=r+"-"+(night?"N":"D");
+  if((e.round||0)>=1 && key!==lastDivKey){
+    lastDivKey=key;
+    const chat=$("chat");
+    const d=document.createElement("div");
+    d.className="divider"+(night?" div-night":"");
+    d.textContent=night?("🌙 第 "+r+" 夜 · 天黑请闭眼"):("☀️ 第 "+r+" 天");
+    chat.appendChild(d);
+  }
+}
+function updateReplayKernel(e){
+  if(!rev||!rev.kernel)return;
+  const t=(e.t||0), K=rev.kernel;
+  const actions=K.actions||[], ctxs=K.contexts||[];
+  // 总线：按已回放（全知）事件重建投递计数
+  const seen=rev.all.filter(x=>(x.t||0)<=t);
+  let pub=0,fac=0,per=0;
+  seen.forEach(x=>{if(x.scope==="public")pub++;else if(x.scope==="faction")fac++;else if(x.scope==="personal")per++;});
+  const mx=Math.max(1,pub,fac,per);
+  setText("chPub",pub);setText("chFac",fac);setText("chPer",per);
+  $("barPub").style.width=(pub/mx*100)+"%";
+  $("barFac").style.width=(fac/mx*100)+"%";
+  $("barPer").style.width=(per/mx*100)+"%";
+  // 调度：已完成动作数 ← 提交时间不晚于当前事件的日志（略放 0.25s 补偿提交晚于 emit）
+  const done=actions.filter(a=>a.ts<=t+0.25);
+  for(let i=rev.kpipe;i<done.length;i++){
+    const a=done[i], c=ctxs[i]||{};
+    if(a.ok)rev.gate.allow++;else rev.gate.deny++;
+    addKernelTask({phase:e.phase,seat:a.seat,action:a.action,ok:a.ok,
+                   selected:(c.selected||[]).length,tokens:c.used||0});
+    perms.unshift({seat:a.seat,action:a.action,allow:a.ok,reason:a.reason||""});
+    if(perms.length>40)perms.pop();
+    pulsePipeline(`${a.seat}号 ${rolesMap[a.seat]||""} · ${a.action}`);
+  }
+  if(done.length!==rev.kpipe){
+    rev.kpipe=done.length;renderPerms();
+    setText("gAllow",rev.gate.allow);setText("gDeny",rev.gate.deny);
+  }
+  // 调度面板按当前事件的阶段取对应任务组，还原“运行 1 + 等待/完成”的阶段视图
+  let pk="";
+  if(e.kind==="speech")pk="day_speech";
+  else if(e.kind==="vote_cast")pk=/PK|复投/.test(String((e.data||{}).label||""))?"day_runoff":"day_vote";
+  else if(e.kind==="last_words")pk=(e.phase||"").startsWith("dawn")?"dawn":"day_exile";
+  else if(e.kind==="hunter_shot")pk="hunter";
+  else if(PRIV_KINDS.has(e.kind))pk="night";
+  if(pk){
+    const idxs=[];
+    actions.forEach((a,i)=>{
+      const c=ctxs[i]||{}, cr=c.round||0;   // 旧库无轮次时退化为按阶段匹配
+      if((c.phase||"")===pk && (!cr || cr===(e.round||0)))idxs.push(i);
+    });
+    const phDone=idxs.filter(i=>actions[i].ts<=t+0.25);
+    const phNext=idxs.find(i=>actions[i].ts>t+0.25);
+    renderSchedule({
+      phase:pk,
+      counts:{ready:0,running:phNext!==undefined?1:0,
+              waiting:Math.max(0,idxs.length-phDone.length-(phNext!==undefined?1:0)),
+              done:phDone.length},
+      tasks:phDone.map(i=>({seat:actions[i].seat,action_type:actions[i].action,
+                            status:actions[i].ok?"done":"failed"})).reverse()
+    });
+  }
+  // 上下文换页：显示与最近完成任务对应的那份授权上下文
+  const ci=Math.min(done.length-1,ctxs.length-1);
+  if(ci>=0){
+    const c=ctxs[ci], det=c.selected||[];
+    const mem=det.reduce((s,d)=>s+(d.tokens||0),0);
+    const prot=Math.max(0,(c.used||0)-mem);
+    renderContext({seat:c.seat,budget:c.budget,tokens:c.used,
+      protected_tokens:prot,memory_tokens:mem,candidates:c.candidates,
+      selected:det.length,latency:c.latency,selected_details:det,rationale:c.rationale});
+  }
+  // State Store 统计
+  let sum=0,peak=0,n=0;
+  for(const c of ctxs){if((c.ts||0)<=t+0.25){sum+=c.used||0;peak=Math.max(peak,c.used||0);n++;}}
+  setText("kEv",seen.length);setText("kAct",done.length);setText("kCp",done.length);
+  setText("kTok",(n?Math.round(sum/n):0)+"/"+Math.round(peak));
+}
+function renderEvent(e){
+  const chat=$("chat");
+  const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<140;
+  syncReplay(e);
+  if(screenMode==="replay")updateReplayKernel(e);
+  if(e.kind==="speech"||e.kind==="last_words"){
+    setSpeaking(e.speaker);
+    const m=document.createElement("div");
+    m.className="msg"+(e.kind==="last_words"?" last":"");
+    m.innerHTML=`<div class="mav" style="background:${grad(e.speaker||0)}">${e.speaker||"?"}</div>
+      <div class="body"><div class="mname">${e.speaker||"?"}号 · ${seatName(e.speaker||0)}${roleOf(e.speaker)}${e.kind==="last_words"?" · 遗言":""}</div>
+      <div class="bubble"></div></div>`;
+    m.querySelector(".bubble").textContent=e.content;
+    chat.appendChild(m);
+    $("stageQuote").textContent="“"+e.content+"”";
+  }else if(e.kind==="vote_cast"){
+    setSpeaking(null);
+    renderVoteCard(e);
+    $("stageQuote").textContent=e.content;
+  }else if(PRIV_KINDS.has(e.kind)){
+    renderPrivate(e);
+  }else{
+    setSpeaking(null);
+    const m=document.createElement("div");
+    m.className="msg sys"+(e.kind==="game_over"?" over":"");
+    m.innerHTML=`<div class="body"><div class="mname">法官</div><div class="bubble"></div></div>`;
+    m.querySelector(".bubble").textContent=e.content;
+    chat.appendChild(m);
+    $("stageQuote").textContent=e.content;
+    applyEffect(e);
+  }
+  if(screenMode==="replay")updateReplayStage(e);
+  if(near)chat.scrollTop=chat.scrollHeight;
+}
+function renderPrivate(e){
+  setSpeaking(null);
+  const names={wolf_decision:"🐺 狼队行动",seer_result:"🔮 预言家查验",witch_save:"🧪 女巫 · 解药",
+    witch_poison:"☠️ 女巫 · 毒药",witch_pass:"🧪 女巫 · 未用药",kill_notice:"🩸 夜间刀口"};
+  const m=document.createElement("div");m.className="msg priv";
+  m.innerHTML=`<div class="mav" style="background:${grad(e.speaker||0)}">${e.speaker||(e.kind==="kill_notice"?"🩸":"?")}</div>
+    <div class="body"><div class="mname">上帝视角 · ${names[e.kind]||e.kind}${e.speaker?" · "+e.speaker+"号":""}</div>
+    <div class="bubble"></div></div>`;
+  m.querySelector(".bubble").textContent=e.content;
+  $("chat").appendChild(m);
+  $("stageQuote").textContent=e.content;
+}
+function renderVoteCard(e){
+  const chat=$("chat"),d=e.data||{},votes=d.votes||{},tally=d.tally||{};
+  const card=document.createElement("div");card.className="vote-card";
+  const title=document.createElement("div");title.className="vc-title";
+  title.textContent="🗳️ "+(d.label||"放逐投票")+" · 第 "+(e.round||1)+" 天";
+  card.appendChild(title);
+  const rows=document.createElement("div");rows.className="vote-rows";
+  const keys=Object.keys(votes);
+  if(keys.length){
+    keys.sort((a,b)=>Number(a)-Number(b)).forEach(v=>{
+      const t=votes[v],c=document.createElement("span");c.className="vote-chip";
+      c.innerHTML=t?`<b>${v}</b>号 → <b>${t}</b>号`:`<b>${v}</b>号 · 弃票`;
+      rows.appendChild(c);
+    });
+  }else{
+    const c=document.createElement("span");c.className="vote-chip";c.textContent="无人投票";rows.appendChild(c);
+  }
+  card.appendChild(rows);
+  const tl=document.createElement("div");tl.className="vote-tally";
+  const tk=Object.keys(tally);
+  tl.innerHTML="票型："+(tk.length
+      ? tk.sort((a,b)=>tally[b]-tally[a]).map(s=>`<b>${s}</b>号 ${tally[s]} 票`).join(" · ")
+      : "无人得票")
+    +(d.tie?` · <b>平票</b>，进入复投`:"");
+  card.appendChild(tl);
+  chat.appendChild(card);
+}
+function applyEffect(e){
+  const d=e.data||{};
+  if(e.kind==="death_announce"&&Array.isArray(d.deaths)){d.deaths.forEach(s=>aliveSet.delete(s));refreshAlive();}
+  if(e.kind==="exile"&&d.seat){aliveSet.delete(d.seat);refreshAlive();}
+  if(e.kind==="hunter_shot"&&d.target){aliveSet.delete(d.target);refreshAlive();}
+  if(e.kind==="explode"&&d.seat){aliveSet.delete(d.seat);refreshAlive();}
+  if(e.kind==="game_over"){finalizeEnd();}
+}
+function finalizeEnd(){
+  if(endAnnounced)return;
+  endAnnounced=true;gameDone=true;
+  reveal();setSpeaking(null);
+  const w=lastState&&lastState.winner;
+  $("stageDay").textContent="游戏结束";
+  $("stageBanner").textContent=w==="werewolf"?"🐺 狼人阵营获胜":w==="good"?"☀️ 好人阵营获胜":"游戏结束";
+  $("stageMeta").textContent="对局结束 · 身份已公开";
+  $("stageTimer").style.display="none";
+  if(screenMode==="replay"){$("startBtn").disabled=false;$("startBtn").textContent="返回大厅";}
+  else{$("startBtn").disabled=false;$("startBtn").textContent="开始对局";}
+}
+
+/* ---------- lobby / start ---------- */
+function primaryAction(){
+  if(screenMode==="replay")exitReplay();
+  else openLobby();
+}
+function openLobby(){loadHistory();$("overlay").classList.remove("hidden");}
+function closeLobby(){
+  if(!liveDone&&!hubRunning&&!lastState){ /* 无对局时关闭也允许 */ }
+  $("overlay").classList.add("hidden");
+}
+async function start(mode){
+  if(hubRunning&&screenMode!=="replay"){
+    $("lobbyTip").innerHTML="⚠️ 对局进行中，暂不能开启新局。可先在右侧<b>运行历史</b>中查看复盘。";
+    return;
+  }
+  if(screenMode==="replay")exitReplay();
+  $("overlay").classList.add("hidden");
+  resetChatHeadLive();
+  resetForGame();
+  screenMode="live";
+  $("startBtn").disabled=true;$("startBtn").textContent="启动中…";
+  try{await fetch("/api/start?mode="+mode,{method:"POST"});}catch(e){}
+}
+function resetChatHeadLive(){
+  $("chatFoot").hidden=true;
+  $("pauseBtn").hidden=false;$("chatHint").hidden=false;
+  $("chipReplay").hidden=true;
+  const dot=$("liveDot");dot.style.background="";dot.style.animation="";
+  setText("chatTitle","对局回放 · 发言 / 法官 / 投票");
+}
+function resetForGame(){
+  playGen++;
+  if(rev)rev.session++;
+  rev=null;screenMode="live";
+  gid=null;queue=[];playing=false;shownSeq=new Set();paused=false;
+  replayDriven=false;lastDivKey=null;applyTheme(false);
+  const pb=$("pauseBtn");if(pb){pb.textContent="⏸ 暂停";pb.classList.remove("active");}
+  setText("chatHint","对话逐条播放，每段停留 5 秒便于阅读");
+  aliveSet=new Set([1,2,3,4,5,6,7,8,9]);rolesMap={};gameDone=false;revealed=false;endAnnounced=false;liveDone=false;
+  document.body.classList.remove("reveal");
+  $("chat").innerHTML="";setSpeaking(null);refreshAlive();
+  for(let s=1;s<=9;s++){const el=seatEls[s];if(!el)continue;el.classList.remove("wolf");
+    const t=el.querySelector(".role");t.textContent="";t.className="role";}
+  $("stageAv").textContent="—";$("stageName").textContent="等待开局";
+  $("stageBanner").textContent="AI 玩家正在入座…";$("stageQuote").textContent="";
+  $("stageMeta").textContent="9 名玩家入座 · 3 狼 / 3 民 / 3 神";
+  $("klog").innerHTML="";perms=[];renderPerms();
+  resetReplayKernel();
+}
+
+/* ---------- run history ---------- */
+let histCache=[],histLoading=false,histLoadedAt=0;
+function fmtTime(ts){
+  if(!ts)return "—";
+  const d=new Date(ts*1000),p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function winnerText(g){
+  return g.winner==="werewolf"?"🐺 狼人胜":g.winner==="good"?"☀️ 好人胜":
+    (g.status==="running"?"⏳ 未结束":"— 无结果");
+}
+function winnerClass(g){
+  return g.winner==="werewolf"?"win-wolf":g.winner==="good"?"win-good":"win-none";
+}
+function roleSummary(roles){
+  if(!roles||!Object.keys(roles).length)return "";
+  const cnt={};Object.values(roles).forEach(r=>cnt[r]=(cnt[r]||0)+1);
+  const ico={"狼人":"🐺","平民":"👤","预言家":"🔮","女巫":"🧪","猎人":"🎯"};
+  return Object.keys(cnt).map(r=>`${ico[r]||"·"}${r}${cnt[r]}`).join("　");
+}
+async function loadHistory(silent){
+  if(histLoading)return;
+  if(silent&&Date.now()-histLoadedAt<4000)return;
+  histLoading=true;
+  try{
+    const list=await(await fetch("/api/games")).json();
+    histCache=Array.isArray(list)?list:[];
+    histLoadedAt=Date.now();
+    renderHistory();
+  }catch(err){
+    if(!silent)$("histList").innerHTML=`<div class="hist-empty"><div class="big">⚠️</div><div>历史读取失败，请刷新重试</div></div>`;
+  }finally{histLoading=false;}
+}
+function renderHistory(){
+  const list=histCache;
+  setText("histCount",list.length+" 局");
+  if(!list.length){
+    $("histList").innerHTML=`<div class="hist-empty"><div class="big">🗂️</div>
+      <div>还没有历史对局<br>点击左侧开启新的一局，结束后会自动存到这里</div></div>`;
+    return;
+  }
+  $("histList").innerHTML=list.map(g=>{
+    const mo=(g.mode||"b2").toLowerCase();
+    return `<button class="hist-item" data-gid="${g.game_id}">
+      <span class="hist-mode m-${mo}">${mo.toUpperCase()}</span>
+      <span class="hist-main">
+        <span class="hist-top">
+          <b class="hist-win ${winnerClass(g)}">${winnerText(g)}</b>
+          <span class="hist-gid">${g.game_id}</span>
+        </span>
+        <span class="hist-meta">${g.rounds} 轮 · 公开 ${g.public_events}/${g.events} 事件 · ${fmtTime(g.created)}</span>
+        <span class="hist-roles">${roleSummary(g.roles)}</span>
+      </span>
+      <span class="hist-go">复盘 →</span>
+    </button>`;
+  }).join("");
+}
+$("histList").addEventListener("click",e=>{
+  const b=e.target.closest(".hist-item");
+  if(b&&b.dataset.gid)loadReplay(b.dataset.gid);
+});
+
+/* ---------- replay engine ---------- */
+function filterReplay(){
+  if(!rev)return [];
+  return rev.view==="public"?rev.all.filter(e=>e.scope==="public"):rev.all.slice();
+}
+async function loadReplay(gid){
+  let meta,all;
+  try{
+    const rs=await Promise.all([
+      fetch("/api/replay/"+gid).then(r=>r.json()),
+      fetch("/api/replay/"+gid+"/events?scope=all").then(r=>r.json()),
+      fetch("/api/replay/"+gid+"/kernel").then(r=>r.json())
+    ]);
+    meta=rs[0];all=Array.isArray(rs[1])?rs[1]:[];
+    if(meta&&meta.error)throw new Error(meta.error);
+    var kernel=rs[2]&&!rs[2].error?rs[2]:{actions:[],contexts:[]};
+  }catch(err){
+    $("lobbyTip").innerHTML="⚠️ 该历史对局读取失败，请刷新后重试。";
+    return;
+  }
+  playGen++;paused=false;playing=false;
+  screenMode="replay";
+  rev={meta,all,events:[],idx:0,playing:false,speed:1,view:"all",session:0,
+       kernel, kpipe:0, kseen:0, gate:{allow:0,deny:0}};
+  rev.events=filterReplay();
+  lastState={winner:meta.winner};
+  $("overlay").classList.add("hidden");
+  $("chatFoot").hidden=false;
+  $("pauseBtn").hidden=true;$("chatHint").hidden=true;
+  $("chipReplay").hidden=false;
+  const dot=$("liveDot");dot.style.background="#8ea6ff";dot.style.animation="none";
+  setText("chipMode","回放·"+(meta.mode||"").toUpperCase());
+  setText("chatTitle",`历史回放 · ${(meta.mode||"").toUpperCase()} · ${gid} · ${winnerText(meta)}`);
+  $("rView").textContent=rev.view==="public"?"👁 上帝视角":"🙈 公众视角";
+  setText("chipGod",rev.view==="all"?"👁 上帝视角":"🙈 公众视角");
+  document.body.classList.toggle("god",rev.view==="all");
+  $("startBtn").disabled=false;$("startBtn").textContent="返回大厅";
+  document.querySelectorAll("#speedGroup button").forEach(b=>
+    b.classList.toggle("active",Number(b.dataset.speed)===1));
+  resetBoardForReplay(meta);
+  renderUpTo(0);
+  rev.playing=true;rev.session++;syncRPlayBtn();playLoop(rev.session);
+}
+function resetBoardForReplay(meta){
+  aliveSet=new Set([1,2,3,4,5,6,7,8,9]);
+  rolesMap={...(meta.roles||{})};
+  document.body.classList.remove("reveal");
+  for(let s=1;s<=9;s++){const el=seatEls[s];if(!el)continue;el.classList.remove("wolf");
+    const t=el.querySelector(".role");t.textContent="";t.className="role";}
+  applyRoles();refreshAlive();
+  revealed=false;endAnnounced=false;gameDone=false;lastDivKey=null;
+  setSpeaking(null);
+  $("chat").innerHTML="";
+  $("stageQuote").textContent="";
+  resetReplayKernel();
+}
+function resetReplayKernel(){
+  if(rev){rev.kpipe=0;rev.kseen=0;rev.gate={allow:0,deny:0};}
+  ["chPub","chFac","chPer","gAllow","gDeny","kEv","kAct","kCp"].forEach(id=>setText(id,"0"));
+  setText("kTok","0/0");
+  ["barPub","barFac","barPer","segP","segM"].forEach(id=>{const b=$(id);if(b)b.style.width="0%";});
+  setText("tokP","0");setText("tokM","0");setText("tokU","0");
+  setText("ctxMeta","");setText("why","");
+  setText("pipeAgent",screenMode==="replay"?"回放中 · 内核遥测按事件时间轴重建":"空闲");
+  ["st-ctx","st-llm","st-tool","st-state"].forEach(id=>$(id).classList.remove("active","done"));
+  $("evsel").innerHTML='<div class="muted">等待回放事件…</div>';
+  $("counts").innerHTML="";$("tasks").innerHTML="";
+  $("klog").innerHTML="";perms=[];renderPerms();
+}
+function renderUpTo(k){
+  if(!rev)return;
+  rev.session++;rev.playing=false;syncRPlayBtn();
+  resetBoardForReplay(rev.meta);
+  if(rev.view==="all")reveal();
+  for(let i=0;i<k;i++)renderEvent(rev.events[i]);
+  rev.idx=k;
+  updateProgress();
+  if(k===0){
+    const first=rev.events[0];
+    setText("chipDay","第 1 天");
+    $("stageDay").textContent="回放已就绪";
+    $("stageBanner").textContent=rev.events.length?"点击 ▶ 开始回放":"没有可回放的事件";
+    $("stageName").textContent="历史对局"+(rev.meta.mode?" · "+rev.meta.mode.toUpperCase():"");
+    const av=$("stageAv");av.textContent="⏪";av.style.background="";av.style.color="";
+    $("stageMeta").textContent="⏪ 回放 · 共 "+rev.events.length+" 条事件 · 存活 9 人";
+    $("stageTimer").style.display="none";
+    applyTheme(first?evIsNight(first):false);
+  }
+}
+function updateReplayStage(e){
+  const night=evIsNight(e),r=e.round||1;
+  $("stageDay").textContent="第 "+r+(night?" 夜":" 天");
+  let t="";
+  switch(e.kind){
+    case "night_fall":t="🌙 天黑请闭眼……";break;
+    case "death_announce":t="☀️ 天亮了";break;
+    case "speech":t="🗣️ 依次发言";break;
+    case "last_words":t="🕯️ 遗言";break;
+    case "vote_cast":t="🗳️ 放逐投票";break;
+    case "vote_result":t="🗳️ 投票结果";break;
+    case "vote_tie":t="⚖️ 平票 · 进入复投";break;
+    case "exile":t="⚖️ 放逐出局";break;
+    case "hunter_shot":t="🔫 猎人开枪";break;
+    case "wolf_decision":t="🐺 狼人行动";break;
+    case "seer_result":t="🔮 预言家查验";break;
+    case "witch_save":case "witch_poison":case "witch_pass":t="🧪 女巫用药";break;
+    case "game_over":t="🏁 对局结束";break;
+    default:t=night?"🌙 黑夜":"☀️ 白天";
+  }
+  $("stageBanner").textContent=t;
+  $("stageCrest").textContent=night?"🐺":"🏰";
+  $("stageMeta").textContent="⏪ 回放 · 第 "+r+(night?" 夜":" 天")+" · 存活 "+aliveSet.size+" 人";
+  $("stageTimer").style.display="none";
+}
+function baseGap(e){
+  if(e.kind==="speech"||e.kind==="last_words")return READ_MS;   // 每段发言停留 5 秒
+  if(e.kind==="vote_cast")return 2400;
+  if(e.kind==="vote_result"||e.kind==="vote_tie")return 1800;
+  if(e.kind==="night_fall")return 1100;
+  if(e.kind==="death_announce")return 1600;
+  if(e.kind==="game_over")return 600;
+  return 1300;
+}
+async function waitRev(ms,session){
+  const t0=Date.now();
+  while(rev&&rev.session===session&&rev.playing){
+    const left=ms-(Date.now()-t0);
+    if(left<=0)return true;
+    await sleep(Math.min(left,80));
+  }
+  return false;
+}
+async function playLoop(session){
+  while(rev&&rev.session===session&&rev.playing&&screenMode==="replay"){
+    if(rev.idx>=rev.events.length){rev.playing=false;syncRPlayBtn();break;}
+    const e=rev.events[rev.idx];
+    renderEvent(e);
+    rev.idx++;
+    updateProgress();
+    if(rev.idx>=rev.events.length){rev.playing=false;syncRPlayBtn();break;}
+    const ok=await waitRev(baseGap(e)/rev.speed,session);
+    if(!ok)break;
+  }
+}
+function toggleRPlay(){
+  if(!rev)return;
+  if(rev.playing){rev.session++;rev.playing=false;syncRPlayBtn();}
+  else{
+    if(rev.idx>=rev.events.length)renderUpTo(0);
+    rev.playing=true;rev.session++;syncRPlayBtn();playLoop(rev.session);
+  }
+}
+function syncRPlayBtn(){const b=$("rPlay");if(b)b.textContent=rev&&rev.playing?"⏸":"▶";}
+function updateProgress(){
+  const n=rev?rev.events.length:0,k=rev?rev.idx:0;
+  const seek=$("rSeek");
+  if(seek){seek.max=String(n);seek.value=String(k);}
+  setText("rCount",k+" / "+n);
+}
+function onSeek(v){
+  if(!rev)return;
+  const k=Math.max(0,Math.min(rev.events.length,Number(v)||0));
+  renderUpTo(k);
+  syncRPlayBtn();
+}
+function setRSpeed(sp){
+  if(!rev)return;
+  rev.speed=sp;
+  document.querySelectorAll("#speedGroup button").forEach(b=>
+    b.classList.toggle("active",Number(b.dataset.speed)===sp));
+}
+function toggleRView(){
+  if(!rev)return;
+  const lastSeq=rev.idx>0?rev.events[rev.idx-1].seq:0;
+  rev.view=rev.view==="public"?"all":"public";
+  $("rView").textContent=rev.view==="public"?"👁 上帝视角":"🙈 公众视角";
+  setText("chipGod",rev.view==="all"?"👁 上帝视角":"🙈 公众视角");
+  document.body.classList.toggle("god",rev.view==="all");
+  rev.events=filterReplay();
+  let k=rev.events.findIndex(e=>e.seq>lastSeq);
+  if(k<0)k=rev.events.length;
+  renderUpTo(k);
+  syncRPlayBtn();
+}
+function exitReplay(){
+  if(rev)rev.session++;
+  rev=null;screenMode="live";
+  resetChatHeadLive();
+  setText("chipMode","B2");
+  setText("chipGod","👁 上帝视角");
+  document.body.classList.add("god");
+  loadHistory();
+  openLobby();
+  // 回到实时牌桌：清空并重新同步当前对局
+  resetForGame();
+  fetch("/api/state").then(r=>r.json()).then(applyState).catch(()=>{});
+  connect();
+  pollEvents();
+}
+
+/* ---------- kernel telemetry ---------- */
+function toggleKernel(){
+  const d=$("drawer"),s=$("scrim");
+  const open=!d.classList.contains("open");
+  d.classList.toggle("open",open);s.classList.toggle("show",open);
+}
+function renderKernel(st){
+  const stt=st.stats||{};setText("gDeny",stt.denied??0);setText("gAllow",stt.accepted??0);
+  const b=st.bus||{};const mx=Math.max(1,b.public||0,b.faction||0,b.personal||0);
+  setText("chPub",b.public??0);setText("chFac",b.faction??0);setText("chPer",b.personal??0);
+  $("barPub").style.width=((b.public||0)/mx*100)+"%";
+  $("barFac").style.width=((b.faction||0)/mx*100)+"%";
+  $("barPer").style.width=((b.personal||0)/mx*100)+"%";
+  const k=st.kernel||{};
+  setText("kEv",k.events??0);setText("kAct",k.committed_actions??0);
+  setText("kCp",k.checkpoints??0);
+  setText("kTok",(k.avg_ctx_tokens??0)+"/"+(k.max_ctx_tokens??0));
+  if(st.scheduler)renderSchedule(st.scheduler);
+}
+function renderSchedule(s){
+  if(!s)return;
+  const counts=s.counts||{};
+  const defs=[["ready","就绪"],["running","运行"],["waiting","等待"],["done","完成"]];
+  $("counts").innerHTML=defs.map(([k,lab])=>{
+    const n=counts[k]||0;const col=k==="running"?"var(--accent)":k==="done"?"var(--god)":k==="ready"?"var(--accent)":"var(--muted)";
+    return `<div class="cnt"><div class="k">${lab}</div><div class="v" style="color:${col}">${n}</div></div>`;
+  }).join("");
+  const tasks=s.tasks||[];
+  $("tasks").innerHTML=tasks.slice(0,40).map(t=>
+    `<span class="tchip st-${t.status}">${t.seat}号·${t.action_type}</span>`).join("");
+}
+function renderContext(t){
+  const budget=t.budget||1,used=t.tokens||0,p=t.protected_tokens||0,m=t.memory_tokens||0;
+  const pctP=Math.min(100,p/budget*100),pctM=Math.min(100-pctP,m/budget*100);
+  $("segP").style.width=pctP+"%";$("segM").style.width=pctM+"%";
+  setText("tokP",p);setText("tokM",m);setText("tokB",budget);setText("tokU",used);
+  $("ctxMeta").innerHTML=`<span>座位 <b>${t.seat}号</b> · 候选 <b>${t.candidates||0}</b> → 选入 <b>${t.selected||0}</b> · 延迟 <b>${t.latency||0}s</b></span>`;
+  const det=t.selected_details||[];
+  $("evsel").innerHTML=det.length?det.map(d=>{
+    const src=SRC_LABEL[d.source]||["",""];
+    const who=d.speaker?d.speaker+"号":"系统";
+    return `<div class="evsel"><span class="badge ${src[1]}">${src[0]}</span>
+      <span>R${d.round} ${who}: ${d.preview}</span><span class="tk">${d.tokens}t</span></div>`;
+  }).join(""):'<div class="muted">（无选入事件）</div>';
+  $("why").textContent=t.rationale||"";
+}
+function renderPerms(){
+  $("perms").innerHTML=perms.length?perms.slice(0,30).map(p=>
+    `<div class="krow"><span class="${p.allow?'allow':'deny'}">${p.allow?'ALLOW':'DENY'}</span>
+     <span>${p.seat}号·${p.action}</span></div>`).join(""):'<div class="muted">—</div>';
+}
+function addKernelTask(t){
+  const box=$("klog");const div=document.createElement("div");div.className="r";
+  div.innerHTML=`<span class="muted">${t.phase||""}</span>
+    <span class="${t.ok?'allow':'deny'}">${t.ok?'✓':'✗'}</span>
+    <span><b>${t.seat}号</b> ${t.action}</span>
+    <span class="muted" style="margin-left:auto">ctx=${t.selected} tok=${t.tokens}</span>`;
+  box.prepend(div);while(box.childNodes.length>120)box.removeChild(box.lastChild);
+}
+let pipeTimer=null;
+function pulsePipeline(label){
+  const ids=["st-ctx","st-llm","st-tool","st-state"];
+  ids.forEach(id=>$(id).classList.remove("active","done"));
+  $("pipeAgent").textContent=label||"";
+  let i=0;clearInterval(pipeTimer);
+  pipeTimer=setInterval(()=>{
+    if(i>0)$(ids[i-1]).classList.replace("active","done");
+    if(i<ids.length)$(ids[i]).classList.add("active");
+    i++;if(i>ids.length)clearInterval(pipeTimer);
+  },220);
+}
+
+/* ---------- SSE ---------- */
+function connect(){
+  if(es)es.close();
+  es=new EventSource("/api/stream");
+  es.onmessage=(m)=>{
+    let d;try{d=JSON.parse(m.data);}catch(e){return;}
+    if(d.type==="state")applyState(d.state);
+    else if(d.type==="schedule"){if(screenMode==="live")renderSchedule(d.schedule);}
+    else if(d.type==="task"){
+      if(screenMode!=="live")return;
+      const t=d.task;addKernelTask(t);
+      if(d.perm){perms.unshift(d.perm);if(perms.length>40)perms.pop();renderPerms();}
+      renderContext(t);
+      pulsePipeline(`${t.seat}号 ${t.role} · ${t.action}`);
+    }
+  };
+}
+
+/* ---------- boot ---------- */
+buildSeats();
+connect();
+loadHistory();
+fetch("/api/state").then(r=>r.json()).then(applyState).catch(()=>{});
+pollEvents();
+setInterval(pollEvents,1500);
+</script>
+</body>
+</html>

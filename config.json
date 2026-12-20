@@ -1,0 +1,32 @@
+{
+  "api": {
+    "api_key": "",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.6,
+    "max_tokens": 700,
+    "timeout": 90,
+    "max_retries": 3
+  },
+  "runtime": {
+    "concurrency": 3,
+    "token_budget": 5000,
+    "output_reserve": 450,
+    "max_steps": 500
+  },
+  "rules": {
+    "sheriff_enabled": false,
+    "witch_self_save_first_night": true,
+    "witch_self_save_later": false,
+    "first_night_last_words": true,
+    "later_night_last_words": false,
+    "tie_rerun": true,
+    "allow_explode": true
+  },
+  "memory": {
+    "b0_recent": 12,
+    "b1_recent": 6
+  },
+  "seed": 20261208,
+  "mode": "b2"
+}
